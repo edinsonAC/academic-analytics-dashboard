@@ -1,18 +1,7 @@
 import { useEffect, useState } from "react";
+import { getAllStudent } from "../../services/studentService";
 
 // ── Students Tab ───────────────────────────────────────────────────────────────
-const allStudents = [
-  { nombre: 'Sofía Alvarado', promedio: 91, ejercicios: 52, estado: 'excelente' as const },
-  { nombre: 'Diego Ramos', promedio: 85, ejercicios: 50, estado: 'bien' as const },
-  { nombre: 'Valeria Soto', promedio: 79, ejercicios: 48, estado: 'bien' as const },
-  { nombre: 'Mateo Vargas', promedio: 73, ejercicios: 45, estado: 'regular' as const },
-  { nombre: 'Camila Reyes', promedio: 68, ejercicios: 43, estado: 'regular' as const },
-  { nombre: 'Juan Quispe', promedio: 34, ejercicios: 22, estado: 'riesgo' as const },
-  { nombre: 'Ana Flores', promedio: 51, ejercicios: 31, estado: 'riesgo' as const },
-  { nombre: 'Pedro Mamani', promedio: 38, ejercicios: 24, estado: 'riesgo' as const },
-  { nombre: 'Lucía Torres', promedio: 49, ejercicios: 33, estado: 'riesgo' as const },
-  { nombre: 'Carlos Huanca', promedio: 41, ejercicios: 27, estado: 'riesgo' as const },
-]
 
 const estadoColors = {
   excelente: 'text-green-600 bg-green-50 border-green-200',
@@ -23,7 +12,13 @@ const estadoColors = {
 
 export default function StudentsTab() {
   const [search, setSearch] = useState('')
-  const filtered = allStudents.filter(s => s.nombre.toLowerCase().includes(search.toLowerCase()))
+  const [students, setStudents] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    getAllStudent().then(setStudents).finally(() => setLoading(false));
+  }, [])
+  const filtered = students.filter(s => s.nombre.toLowerCase().includes(search.toLowerCase()))
 
   return (
     <div className="bg-card border border-border rounded-[var(--radius)] shadow-sm overflow-hidden">
@@ -51,18 +46,32 @@ export default function StudentsTab() {
             </tr>
           </thead>
           <tbody>
-            {filtered.map((s, i) => (
-              <tr key={i} className="border-t border-border hover:bg-secondary/40 transition-colors cursor-pointer">
-                <td className="px-5 py-3 font-medium">{s.nombre}</td>
-                <td className="px-5 py-3 text-right font-mono text-sm">{s.promedio}</td>
-                <td className="px-5 py-3 text-right font-mono text-sm">{s.ejercicios}/{54}</td>
-                <td className="px-5 py-3 text-center">
-                  <span className={`text-xs px-2 py-0.5 rounded-full border ${estadoColors[s.estado]}`}>
-                    {s.estado}
-                  </span>
-                </td>
-              </tr>
-            ))}
+            {
+              loading ? (
+                <tr>
+                  <td colSpan={4} className="py-16">
+                    <div className="flex flex-col items-center justify-center gap-3">
+                      <div className="w-7 h-7 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+
+                      <span className="text-sm text-muted-foreground">
+                        Cargando estudiantes...
+                      </span>
+                    </div>
+                  </td>
+                </tr>
+              ) :
+                (filtered.map((s, i) => (
+                  <tr key={i} className="border-t border-border hover:bg-secondary/40 transition-colors cursor-pointer">
+                    <td className="px-5 py-3 font-medium">{s.nombre}</td>
+                    <td className="px-5 py-3 text-right font-mono text-sm">{s.promedio}</td>
+                    <td className="px-5 py-3 text-right font-mono text-sm">{s.ejercicios}/{54}</td>
+                    <td className="px-5 py-3 text-center">
+                      <span className={`text-xs px-2 py-0.5 rounded-full border ${estadoColors[s.estado?.toLowerCase()]}`}>
+                        {s.estado}
+                      </span>
+                    </td>
+                  </tr>
+                )))}
           </tbody>
         </table>
       </div>

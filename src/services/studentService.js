@@ -14,3 +14,8 @@ export const getStudentRisk = async () => {
   const response = await api.get("/students/at-risk-students");
   return response.data;
 };
+
+export const getAllStudent = async () => {
+  const response = await api.get("/students/table");
+  return response.data;
+};

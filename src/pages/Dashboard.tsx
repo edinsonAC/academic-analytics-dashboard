@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { DashboardSkeleton } from "../components/utils/DashboardSkeleton";
 import { getResults, getResultsDetails, getDashboardSummary, getGradeDistribution } from "../services/resultService";
 import { getStudentAverages, getStudentRisk } from "../services/studentService";
 import { getHardestExercises } from "../services/exerciseService";
@@ -70,41 +71,46 @@ function DashboardTab() {
   const [gradeDistribution, setGradeDistribution] = useState([]);
 
   useEffect(() => {
-    getDashboardSummary()
-      .then(setSummary)
-      .catch(console.error)
-
-    getStudentRisk()
-      .then(setStudentRisk)
-      .catch(console.error)
-
-    getHardestExercises()
-      .then(setExercisesHardest)
-      .catch(console.error)
-
-    getResultsDetails()
-      .then((data) => {
-        setResults(data);
-        setLoading(false);
+    Promise.all([
+      getDashboardSummary(),
+      getStudentRisk(),
+      getHardestExercises(),
+      getResultsDetails(),
+      getStudentAverages(),
+      getGradeDistribution(),
+    ])
+      .then(([
+        summaryData,
+        studentRiskData,
+        hardestExercisesData,
+        resultsData,
+        averagesData,
+        gradeDistributionData,
+      ]) => {
+        setSummary(summaryData);
+        setStudentRisk(studentRiskData);
+        setExercisesHardest(hardestExercisesData);
+        setResults(resultsData);
+        setAverages(averagesData);
+        setGradeDistribution(gradeDistributionData);
       })
-      .catch((err) => {
-        console.error(err);
+      .catch((error) => {
+        console.error(error);
+      })
+      .finally(() => {
         setLoading(false);
       });
-
-    getStudentAverages().then(setAverages);
-    getGradeDistribution().then(setGradeDistribution);
   }, []);
 
   if (loading) {
-    return <p>Cargando datos...</p>;
+    return <DashboardSkeleton />;
   }
   return (
     <div className="space-y-6">
       {/* Stat cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard icon="👨‍🎓" value={summary.students} label="Estudiantes" sub="Activos este ciclo" />
-        <StatCard icon="⭐" value={summary.general_average} label="Promedio General" sub="+6% vs semana anterior" />
+        <StatCard icon="⭐" value={summary.general_average} label="Promedio General" sub="" />
         <StatCard icon="⚠️" value={summary.at_risk} label="En Riesgo" sub="Requieren atención" />
         <StatCard icon="📝" value={summary.exercises} label="Ejercicios" sub="12 publicados esta semana" />
       </div>

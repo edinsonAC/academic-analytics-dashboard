@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { DashboardSkeleton } from "../components/utils/DashboardSkeleton";
 import { getResults, getResultsDetails, getDashboardSummary, getGradeDistribution } from "../services/resultService";
 import { getStudentAverages, getStudentRisk } from "../services/studentService";
-import { getHardestExercises } from "../services/exerciseService";
+import { getHardestExercises, getAllExercises } from "../services/exerciseService";
 import { AverageChart } from "../components/AverageChart";
 import { GradeDistribution } from "../components/dashboard/GradeDistribution";
 import { ExercisesHardest } from "../components/dashboard/ExerciseHardest";
@@ -151,6 +151,8 @@ function DashboardTab() {
 // ── Exercises Tab ──────────────────────────────────────────────────────────────
 
 function EjerciciosTab() {
+  const [exercisesList, setExercisesList] = useState([]);
+
   const allEx = [
     { nombre: 'Árboles Binarios', tema: 'Estructuras de datos', promedio: 48, intentos: 142, publicado: '2026-07-28' },
     { nombre: 'Recursión Avanzada', tema: 'Algoritmos', promedio: 55, intentos: 128, publicado: '2026-07-21' },
@@ -163,6 +165,11 @@ function EjerciciosTab() {
     { nombre: 'Funciones Básicas', tema: 'Fundamentos', promedio: 88, intentos: 42, publicado: '2026-06-02' },
     { nombre: 'Variables y Tipos', tema: 'Fundamentos', promedio: 92, intentos: 38, publicado: '2026-05-26' },
   ]
+
+   useEffect(() => {
+
+      getAllExercises().then()
+   },[])
 
   return (
     <div className="bg-card border border-border rounded-[var(--radius)] shadow-sm overflow-hidden">

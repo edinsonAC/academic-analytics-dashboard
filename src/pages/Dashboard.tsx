@@ -9,6 +9,7 @@ import { ExercisesHardest } from "../components/dashboard/ExerciseHardest";
 import { AtRiskStudents } from "../components/dashboard/AtRiskStudents";
 import Header from "../components/Header";
 import StudentsTab from "../components/dashboard/StudentsTab";
+import PredictionTab from "../components/dashboard/PredictionTab";
 
 // ── Data ──────────────────────────────────────────────────────────────────────
 
@@ -270,9 +271,7 @@ export default function App() {
         {activeTab === 'Dashboard' && <DashboardTab />}
         {activeTab === 'Estudiantes' && <StudentsTab />}
         {activeTab === 'Ejercicios' && <EjerciciosTab />}
-        {activeTab === 'Predicción' && (
-          <PlaceholderTab title="Módulo de predicción" description="Modelos ML para anticipar rendimiento académico. Próximamente disponible." />
-        )}
+        {activeTab === 'Predicción' && <PredictionTab />}
         {activeTab === 'Reportes' && (
           <PlaceholderTab title="Generación de reportes" description="Exporta reportes PDF y CSV del curso. Próximamente disponible." />
         )}
